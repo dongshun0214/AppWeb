@@ -1,0 +1,210 @@
+/* AppWeb – shared script (home carousel, hamburger menu, themed backgrounds)
+   To add or change an app, edit the APPS list below. */
+(() => {
+  const APPS = [
+    {
+      id: "gainlog", name: "GainLog",
+      ring: "#e7a92d",   // colour of the ring around the icon (icon's representative colour)
+      accent: "#3b7be0", // button + progress bar colour
+      tint: "#e8f0fd",   // colour of the area behind the screenshots
+      bar: "#e1edff",    // browser bar colour on iPhone
+      url: "https://dongshun0214.github.io/gainlog/",
+      shots: 3,
+    },
+    {
+      id: "greenlog", name: "GreenLog",
+      ring: "#4f7a56", accent: "#55795b", tint: "#e8eee1", bar: "#e7d6b3",
+      url: "https://dongshun0214.github.io/greenlog/",
+      shots: 3,
+    },
+    {
+      id: "pokelog", name: "PokeLog",
+      ring: "#d4679b", accent: "#c95b8e", tint: "#f2e6ee", bar: "#f5eae8",
+      url: "https://dongshun0214.github.io/pokelog/",
+      shots: 3,
+    },
+    {
+      id: "pxruler", name: "PxRuler",
+      ring: "#6b6f75", accent: "#3b3f45", tint: "#ebedef", bar: "#eceef0",
+      url: "https://dongshun0214.github.io/pxruler/",
+      shots: 3,
+    },
+  ];
+  const AUTOPLAY_MS = 5000; // keep in sync with the 5s in css (.seg.on i)
+  const PIECES = ["tl", "tr", "bl", "br", "ml", "mr"];
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const el = (tag, cls, attrs = {}) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+    return n;
+  };
+  const pageApp = document.body.dataset.app || null; // set on the four app pages
+  const byId = (id) => APPS.find((a) => a.id === id);
+
+  /* ---------- themed backgrounds ---------- */
+  function buildBackgrounds() {
+    const stack = $("#bgStack");
+    (pageApp ? [byId(pageApp)] : APPS).forEach((app) => {
+      const bg = el("div", "bg", { "data-theme": app.id });
+      PIECES.forEach((p) => {
+        const img = el("img", "d " + p, { src: `assets/bg/${app.id}/${p}.svg`, alt: "", decoding: "async" });
+        bg.appendChild(img);
+      });
+      stack.appendChild(bg);
+    });
+  }
+  function setTheme(app) {
+    $$(".bg").forEach((b) => b.classList.toggle("on", b.dataset.theme === app.id));
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", app.bar);
+  }
+
+  /* ---------- hamburger menu ---------- */
+  function buildMenu() {
+    const btn = $("#menuBtn");
+    const menu = $("#menu");
+    const chev = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+    if (pageApp) {
+      const home = el("a", "", { href: "index.html" });
+      home.innerHTML =
+        '<span class="home-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>Home</span>' + chev;
+      menu.appendChild(home);
+      menu.appendChild(el("div", "sep"));
+    }
+    APPS.forEach((app) => {
+      const a = el("a", "", { href: `${app.id}.html` });
+      if (app.id === pageApp) a.setAttribute("aria-current", "page");
+      a.innerHTML = `<img src="assets/icons/${app.id}.png" alt=""><span>${app.name}</span>` + chev;
+      menu.appendChild(a);
+    });
+
+    const setOpen = (open) => {
+      menu.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", String(open));
+    };
+    btn.addEventListener("click", (e) => { e.stopPropagation(); setOpen(!menu.classList.contains("is-open")); });
+    document.addEventListener("click", (e) => { if (!menu.contains(e.target)) setOpen(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+    return () => menu.classList.contains("is-open");
+  }
+
+  /* ---------- home: icons + carousel ---------- */
+  function initHome(menuIsOpen) {
+    const stage = $(".stage");
+    const iconsEl = $("#icons");
+    const slidesEl = $("#slides");
+    const pager = $("#pager");
+    const openBtn = $("#openBtn");
+    const n = APPS.length;
+    let idx = 0;
+
+    const icons = APPS.map((app, i) => {
+      const li = el("li");
+      const b = el("button", "icon", { type: "button", "aria-label": app.name, title: app.name });
+      b.style.setProperty("--c", app.ring);
+      b.innerHTML = `<img src="assets/icons/${app.id}.png" alt="${app.name}">`;
+      b.addEventListener("click", () => show(i, i >= idx ? 1 : -1));
+      li.appendChild(b);
+      iconsEl.appendChild(li);
+      return b;
+    });
+
+    const slides = APPS.map((app) => {
+      const s = el("div", "slide", { "aria-label": `${app.name} preview` });
+      for (let k = 1; k <= app.shots; k++) {
+        s.appendChild(el("img", "", { src: `assets/shots/${app.id}-${k}.webp`, alt: `${app.name} screenshot ${k}`, width: 720, height: 1561, draggable: "false" }));
+      }
+      slidesEl.appendChild(s);
+      return s;
+    });
+
+    const segs = APPS.map((app, i) => {
+      const b = el("button", "seg", { type: "button", "aria-label": `Show ${app.name}` });
+      b.appendChild(el("i"));
+      b.addEventListener("click", () => show(i, i >= idx ? 1 : -1));
+      b.firstChild.addEventListener("animationend", () => next());
+      pager.appendChild(b);
+      return b;
+    });
+
+    function show(i, dir, first) {
+      const nx = (i + n) % n;
+      const app = APPS[nx];
+      if (!first) {
+        if (nx === idx) { restartProgress(); return; }
+        const cur = slides[idx], inc = slides[nx];
+        // park the incoming slide on the side it enters from (default = right side)
+        inc.style.transition = "none";
+        inc.classList.remove("on", "before");
+        if (dir < 0) inc.classList.add("before");
+        void inc.offsetWidth;
+        inc.style.transition = "";
+        // the outgoing slide leaves toward the opposite side
+        cur.classList.remove("on", "before");
+        if (dir > 0) cur.classList.add("before");
+      }
+      slides[nx].classList.remove("before");
+      slides[nx].classList.add("on");
+      idx = nx;
+
+      icons.forEach((b, k) => { b.classList.toggle("on", k === nx); b.setAttribute("aria-current", String(k === nx)); });
+      stage.style.setProperty("--accent", app.accent);
+      stage.style.setProperty("--tint", app.tint);
+      openBtn.href = app.url;
+      openBtn.querySelector("span").textContent = `Open ${app.name}`;
+      setTheme(app);
+      restartProgress();
+    }
+    function restartProgress() {
+      segs.forEach((s) => s.classList.remove("on"));
+      void pager.offsetWidth; // restart the CSS animation
+      segs[idx].classList.add("on");
+    }
+    const next = () => show(idx + 1, 1);
+    const prev = () => show(idx - 1, -1);
+
+    $("#prev").addEventListener("click", prev);
+    $("#next").addEventListener("click", next);
+    document.addEventListener("keydown", (e) => {
+      if (menuIsOpen()) return;
+      if (e.key === "ArrowRight") next();
+      if (e.key === "ArrowLeft") prev();
+    });
+
+    // pause while the visitor is looking closely (hover / focus / finger down)
+    const frame = $(".frame");
+    const pause = () => pager.classList.add("paused");
+    const resume = () => pager.classList.remove("paused");
+    frame.addEventListener("mouseenter", pause);
+    frame.addEventListener("mouseleave", resume);
+    frame.addEventListener("focusin", pause);
+    frame.addEventListener("focusout", resume);
+
+    // swipe left / right on touch screens
+    const vp = $(".viewport");
+    let sx = null, sy = null;
+    vp.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; pause(); }, { passive: true });
+    vp.addEventListener("touchend", (e) => {
+      resume();
+      if (sx == null) return;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      sx = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) (dx < 0 ? next : prev)();
+    }, { passive: true });
+
+    show(0, 1, true); // GainLog first
+  }
+
+  buildBackgrounds();
+  const menuIsOpen = buildMenu();
+  if (pageApp) {
+    const app = byId(pageApp);
+    setTheme(app);
+    $$(".bg")[0].classList.add("on");
+  } else {
+    initHome(menuIsOpen);
+  }
+})();

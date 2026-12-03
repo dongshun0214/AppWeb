@@ -189,6 +189,8 @@ img { display: block; max-width: 100%; }
 .arrow:active { transform: scale(.96); }
 .arrow.prev { left: -23px; }
 .arrow.next { right: -23px; }
+/* phone: swipe left/right on the preview instead of arrow buttons */
+@media (max-width: 699px) { .arrow { display: none; } }
 
 .pager { display: flex; justify-content: center; gap: 8px; padding: 12px 0 4px; }
 .seg { position: relative; width: 34px; height: 6px; border-radius: 3px; background: #e3e6ea; overflow: hidden; }

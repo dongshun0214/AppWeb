@@ -42,11 +42,13 @@
     return n;
   };
   const pageApp = document.body.dataset.app || null; // set on the four app pages
+  const pageName = pageApp || document.body.dataset.page || "home"; // "home", an app id, or "about"
   const byId = (id) => APPS.find((a) => a.id === id);
 
   /* ---------- themed backgrounds ---------- */
   function buildBackgrounds() {
     const stack = $("#bgStack");
+    if (!stack) return; // pages without themed background (About me)
     (pageApp ? [byId(pageApp)] : APPS).forEach((app) => {
       const bg = el("div", "bg", { "data-theme": app.id });
       PIECES.forEach((p) => {
@@ -67,7 +69,7 @@
     const btn = $("#menuBtn");
     const menu = $("#menu");
     const chev = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
-    if (pageApp) {
+    if (pageName !== "home") {
       const home = el("a", "", { href: "index.html" });
       home.innerHTML =
         '<span class="home-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>Home</span>' + chev;
@@ -80,6 +82,12 @@
       a.innerHTML = `<img src="assets/icons/${app.id}.png" alt=""><span>${app.name}</span>` + chev;
       menu.appendChild(a);
     });
+    menu.appendChild(el("div", "sep"));
+    const about = el("a", "", { href: "about.html" });
+    if (pageName === "about") about.setAttribute("aria-current", "page");
+    about.innerHTML =
+      '<span class="home-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg></span><span>About me</span>' + chev;
+    menu.appendChild(about);
 
     const setOpen = (open) => {
       menu.classList.toggle("is-open", open);
@@ -204,7 +212,7 @@
     const app = byId(pageApp);
     setTheme(app);
     $$(".bg")[0].classList.add("on");
-  } else {
+  } else if (pageName === "home") {
     initHome(menuIsOpen);
   }
 })();

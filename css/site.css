@@ -209,6 +209,29 @@ img { display: block; max-width: 100%; }
 .open:hover { transform: translateY(-2px); }
 .open:active { transform: translateY(0) scale(.98); }
 
+/* Desktop / tablet only (phone layout above is untouched):
+   one-screen home that never scrolls, bigger preview frame, smaller icons + button */
+@media (min-width: 700px) {
+  :root { --gx: 32px; --fp: 14px; --sp: 16px; --gap: 12px; --is: 66px; --ar: 46px; }
+  html.home, html.home body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .stage {
+    --pw: min(calc(var(--avail) / 3), max(110px, calc((var(--vh) - 330px) / 2.1676)), 340px);
+    height: var(--vh); min-height: 0; overflow: hidden;
+    justify-content: flex-start; gap: 20px;
+    /* top of the active icon's ring = bottom edge of the hamburger button (48px tall) */
+    padding: calc(max(14px, env(safe-area-inset-top)) + 48px + var(--is) * .05 + 9px) var(--gx) 20px;
+  }
+  .icons { gap: clamp(12px, 3vw, 26px); padding: 0; }
+  .frame { margin-top: auto; }   /* frame + button end up centred in the space below the icons */
+  .open {
+    margin-bottom: auto; height: 44px; padding: 0 24px; font-size: 15px;
+    box-shadow: 0 10px 22px -10px var(--accent), 0 0 0 3px rgba(255, 255, 255, .8);
+  }
+  .arrow { top: calc(var(--fp) + var(--sp) + var(--pw) * 1.0838 - var(--ar) / 2); width: var(--ar); height: var(--ar); }
+  .arrow.prev { left: calc(var(--ar) / -2); }
+  .arrow.next { right: calc(var(--ar) / -2); }
+}
+
 /* ------------------------------------------------------------------
    App pages
    ------------------------------------------------------------------ */
@@ -240,6 +263,35 @@ body[data-app="pxruler"] .app-title::after {
 .app-main > * { animation: rise .7s ease both; }
 .app-main > *:nth-child(2) { animation-delay: .08s; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ------------------------------------------------------------------
+   About me page (plain cream background, no decorations)
+   ------------------------------------------------------------------ */
+body[data-page="about"] { background: #f6f1e6; }
+.about {
+  max-width: 600px; margin: 0 auto;
+  padding: calc(max(14px, env(safe-area-inset-top)) + 70px) 20px 60px;
+  display: flex; flex-direction: column; align-items: center; gap: 22px;
+}
+.about-avatar {
+  width: 112px; height: 112px; border-radius: 50%; overflow: hidden; flex: none;
+  background: #e8e0cf; color: #a79c85;
+  display: grid; place-items: center;
+  box-shadow: 0 0 0 4px #fff, 0 12px 28px -10px rgba(60, 45, 20, .35);
+}
+.about-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.about h1 { font-size: clamp(28px, 6vw, 36px); font-weight: 800; letter-spacing: -.01em; text-align: center; }
+.about-rows {
+  width: 100%; list-style: none; padding: 6px 22px; background: #fff; border-radius: 24px;
+  box-shadow: 0 18px 44px -22px rgba(60, 45, 20, .35), 0 0 0 1px rgba(60, 45, 20, .06);
+}
+.about-rows li { display: flex; gap: 16px; padding: 16px 0; border-top: 1px solid #eee8da; }
+.about-rows li:first-child { border-top: 0; }
+.about-rows .k { flex: 0 0 92px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8b8068; padding-top: 2px; }
+.about-rows .v { flex: 1; min-width: 0; font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
+.about-rows .v.todo { color: #b3a98f; font-style: italic; }
+.about-rows .v a { color: #1d4fa6; text-decoration: none; font-weight: 600; }
+.about-rows .v a:hover { text-decoration: underline; }
 
 @media (prefers-reduced-motion: reduce) {
   .d, .app-main > * { animation: none; }

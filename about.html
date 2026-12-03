@@ -17,19 +17,25 @@
     <nav class="menu" id="menu" aria-label="Apps"></nav>
   </header>
 
-  <!-- To fill in: edit the text of each row below. Rows with class "todo" are placeholders;
-       remove class="todo" once you have written the real text. Delete a row you don't need. -->
+  <!-- To fill in: edit the text of each row below. Rows with class "todo" are grey placeholders;
+       remove class="todo" once you have written the real text. Delete a row you don't need.
+       Name: edit the "row-name" row (the big name on the left of the desktop page copies it).
+       Email: just write the address as the row's text (keep the data-mail attribute); the page turns it
+       into a link that opens a Gmail compose window addressed to it. -->
   <main class="about">
-    <div class="about-avatar" aria-label="Profile photo (to be added)">
-      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg>
+    <div class="about-side">
+      <div class="about-avatar" aria-label="Profile photo (to be added)">
+        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg>
+      </div>
+      <h1>About me</h1>
+      <p class="about-name" aria-hidden="true"></p>
     </div>
-    <h1>About me</h1>
 
     <ul class="about-rows">
-      <li><span class="k">Name</span><span class="v todo">Andrew</span></li>
+      <li class="row-name"><span class="k">Name</span><span class="v">Andrew</span></li>
       <li><span class="k">Title</span><span class="v todo">待填</span></li>
-      <li><span class="k">Email</span><span class="v todo">dongshun0214@gmail.com</span></li>
-      <li><span class="k">Location</span><span class="v todo">TaiChung</span></li>
+      <li><span class="k">Email</span><span class="v" data-mail>dongshun0214@gmail.com</span></li>
+      <li><span class="k">Location</span><span class="v">TaiChung</span></li>
       <li><span class="k">GitHub</span><span class="v"><a href="https://github.com/dongshun0214" target="_blank" rel="noopener">dongshun0214</a></span></li>
       <li><span class="k">LinkedIn</span><span class="v todo">待填</span></li>
       <li><span class="k">Bio</span><span class="v todo">待填</span></li>

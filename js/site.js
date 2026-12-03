@@ -206,8 +206,46 @@
     show(0, 1, true); // GainLog first
   }
 
+  /* ---------- About me: name copy + Gmail compose link ---------- */
+  function initAbout() {
+    // desktop shows the name big on the left: copy it from the Name row so there is one place to edit
+    const nameCell = $(".row-name .v");
+    const big = $(".about-name");
+    if (nameCell && big) {
+      big.textContent = nameCell.textContent;
+      big.classList.toggle("todo", nameCell.classList.contains("todo"));
+    }
+    // the Email row: turn the written address into a link that opens a Gmail compose window
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    $$("[data-mail]").forEach((cell) => {
+      const addr = cell.textContent.trim();
+      if (!addr || cell.classList.contains("todo")) return;
+      const web = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(addr);
+      const app = "googlegmail:///co?to=" + encodeURIComponent(addr);
+      const a = el("a", "", { href: web, target: "_blank", rel: "noopener" }); // desktop + Android
+      const at = addr.indexOf("@");
+      if (at > 0) a.append(addr.slice(0, at + 1), el("wbr"), addr.slice(at + 1)); // on a narrow phone, wrap after the @
+      else a.textContent = addr;
+      cell.textContent = "";
+      cell.appendChild(a);
+      if (!isIOS) return;
+      // iPhone / iPad: try the Gmail app first; if nothing opened after 2s, use Gmail in the browser
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        let left = false;
+        const mark = () => { left = true; };
+        window.addEventListener("pagehide", mark, { once: true });
+        document.addEventListener("visibilitychange", mark, { once: true });
+        window.addEventListener("blur", mark, { once: true });
+        window.location.href = app;
+        setTimeout(() => { if (!left) window.location.href = web; }, 2000);
+      });
+    });
+  }
+
   buildBackgrounds();
   const menuIsOpen = buildMenu();
+  if (pageName === "about") initAbout();
   if (pageApp) {
     const app = byId(pageApp);
     setTheme(app);

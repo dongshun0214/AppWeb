@@ -275,6 +275,8 @@ body[data-page="about"] { background: #f6f1e6; }
   padding: calc(max(14px, env(safe-area-inset-top)) + 70px) 20px 60px;
   display: flex; flex-direction: column; align-items: center; gap: 22px;
 }
+.about-side { display: contents; } /* phone: avatar, title and card stack in one column */
+.about-name { display: none; }
 .about-avatar {
   width: 112px; height: 112px; border-radius: 50%; overflow: hidden; flex: none;
   background: #e8e0cf; color: #a79c85;
@@ -287,13 +289,37 @@ body[data-page="about"] { background: #f6f1e6; }
   width: 100%; list-style: none; padding: 6px 22px; background: #fff; border-radius: 24px;
   box-shadow: 0 18px 44px -22px rgba(60, 45, 20, .35), 0 0 0 1px rgba(60, 45, 20, .06);
 }
-.about-rows li { display: flex; gap: 16px; padding: 16px 0; border-top: 1px solid #eee8da; }
+.about-rows li { display: flex; gap: 12px; padding: 16px 0; border-top: 1px solid #eee8da; }
 .about-rows li:first-child { border-top: 0; }
-.about-rows .k { flex: 0 0 92px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8b8068; padding-top: 2px; }
+.about-rows .k { flex: 0 0 82px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8b8068; padding-top: 2px; }
 .about-rows .v { flex: 1; min-width: 0; font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
 .about-rows .v.todo { color: #b3a98f; font-style: italic; }
 .about-rows .v a { color: #1d4fa6; text-decoration: none; font-weight: 600; }
 .about-rows .v a:hover { text-decoration: underline; }
+
+/* Desktop / tablet: no scrolling; avatar + name on the left, info card on the right */
+@media (min-width: 700px) {
+  html:has(body[data-page="about"]), body[data-page="about"] { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .about {
+    max-width: none; height: var(--vh); margin: 0;
+    padding: 40px clamp(32px, 6vw, 96px);
+    display: grid; grid-template-columns: minmax(220px, 320px) minmax(0, 540px);
+    justify-content: center; align-items: center; column-gap: clamp(40px, 7vw, 110px);
+  }
+  .about-side { display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
+  .about-avatar { width: clamp(140px, 17vmin, 190px); height: clamp(140px, 17vmin, 190px); }
+  .about-avatar svg { width: 40%; height: 40%; }
+  .about h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .about-name { display: block; margin: 0; font-size: clamp(36px, 5vmin, 54px); font-weight: 800; letter-spacing: -.01em; line-height: 1.1; overflow-wrap: anywhere; }
+  .about-name.todo { color: #b3a98f; font-style: italic; }
+  .about-rows .row-name { display: none; }
+  .about-rows .row-name + li { border-top: 0; }
+}
+/* very short windows: allow scrolling rather than cutting the card off */
+@media (min-width: 700px) and (max-height: 520px) {
+  html:has(body[data-page="about"]), body[data-page="about"] { height: auto; overflow: auto; }
+  .about { height: auto; min-height: var(--vh); padding-top: 90px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .d, .app-main > * { animation: none; }

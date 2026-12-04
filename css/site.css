@@ -212,19 +212,28 @@ img { display: block; max-width: 100%; }
 .open:active { transform: translateY(0) scale(.98); }
 
 .infos { display: none; } /* feature list beside the preview: desktop only, see below */
-/* phone: the same list sits below the preview (page scrolls) */
-/* out of flow so the first screen keeps its exact layout */
-.infos-m { display: grid; position: absolute; top: 100%; left: 0; right: 0; width: min(calc(100% - 2 * var(--gx)), 340px); margin: 0 auto; padding: 4px 0 28px; }
-.infos-m .info {
-  grid-area: 1 / 1; color: var(--c); opacity: 0; visibility: hidden; transform: translateY(8px);
-  text-shadow: 0 0 6px rgba(255, 255, 255, .9), 0 0 16px rgba(255, 255, 255, .8);
-  transition: opacity .5s ease, transform .5s ease, visibility 0s .5s;
+/* phone: the same list sits in a translucent box below the Open button (everything fits one screen) */
+.infos-m { display: none; }
+@media (max-width: 699px) {
+  .stage {
+    --is: 56px; --fw: calc(var(--pw) * 3 + var(--gap) * 2 + var(--sp) * 2 + var(--fp) * 2);
+    --pw: min(calc(var(--avail) / 3), max(72px, calc((var(--vh) - 548px) / 2.1676)), 270px);
+    gap: 16px; justify-content: flex-start; padding-top: calc(max(14px, env(safe-area-inset-top)) + 48px + 10px); padding-bottom: 22px;
+  }
+  .open { height: 44px; padding: 0 24px; font-size: 15px; }
+  .infos-m { display: grid; width: var(--fw); }
+  .infos-m .info {
+    grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 14px 16px; border-radius: 22px;
+    color: var(--c); background: color-mix(in srgb, var(--c) 18%, rgba(255, 255, 255, .72));
+    opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s .5s;
+  }
+  .infos-m .info.on { opacity: 1; visibility: visible; transition-delay: 0s; }
+  .infos-m h2 { font-family: var(--tf); font-size: 24px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; margin-bottom: 8px; text-align: center; }
+  .infos-m ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .infos-m li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; font-weight: 650; line-height: 1.35; }
+  .infos-m li svg { flex: none; width: 1.2em; height: 1.2em; margin-top: .05em; }
 }
-.infos-m .info.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-.infos-m h2 { font-family: var(--tf); font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; margin-bottom: 12px; }
-.infos-m ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 9px; }
-.infos-m li { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; font-weight: 650; line-height: 1.4; }
-.infos-m li svg { flex: none; width: 1.2em; height: 1.2em; margin-top: .1em; }
 
 /* Desktop / tablet only (phone layout above is untouched):
    one-screen home that never scrolls, bigger preview frame, smaller icons + button */

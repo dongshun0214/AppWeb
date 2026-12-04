@@ -221,10 +221,10 @@ img { display: block; max-width: 100%; }
     gap: 16px; justify-content: flex-start; padding-top: calc(max(14px, env(safe-area-inset-top)) + 48px + 10px); padding-bottom: 22px;
   }
   .open { height: 44px; padding: 0 24px; font-size: 15px; }
-  .infos-m { display: grid; width: var(--fw); }
+  .infos-m { display: grid; width: calc(var(--is) * 4 + clamp(14px, 3.6vw, 30px) * 3); } /* = GL left edge to PR right edge */
   .infos-m .info {
     grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 14px 16px; border-radius: 22px;
+    padding: 14px 10px; border-radius: 22px;
     color: var(--c); background: color-mix(in srgb, var(--c) 18%, rgba(255, 255, 255, .72));
     opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s .5s;
   }

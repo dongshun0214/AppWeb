@@ -5,29 +5,38 @@
     {
       id: "gainlog", name: "GainLog",
       ring: "#e7a92d",   // colour of the ring around the icon (icon's representative colour)
+      ink: "#d38e12",    // text colour of the feature list (a touch deeper than the ring so it stays readable)
       accent: "#3b7be0", // button + progress bar colour
       tint: "#e8f0fd",   // colour of the area behind the screenshots
       bar: "#e1edff",    // browser bar colour on iPhone
       url: "https://dongshun0214.github.io/gainlog/",
       shots: 3,
+      font: "Inter", // title font of the list shown left of the preview (desktop)
+      info: ["個股/存股紀錄", "股票、股利總覽", "市值自動計算"],
     },
     {
       id: "greenlog", name: "GreenLog",
       ring: "#4f7a56", accent: "#55795b", tint: "#e8eee1", bar: "#e7d6b3",
       url: "https://dongshun0214.github.io/greenlog/",
       shots: 3,
+      font: "Fredoka", // title font of the list shown left of the preview (desktop)
+      info: ["植物照護紀錄", "成長照片時間軸", "圖鑑存檔"],
     },
     {
       id: "pokelog", name: "PokeLog",
       ring: "#d4679b", accent: "#c95b8e", tint: "#f2e6ee", bar: "#f5eae8",
       url: "https://dongshun0214.github.io/pokelog/",
       shots: 3,
+      font: "Fredoka", // title font of the list shown left of the preview (desktop)
+      info: ["Pokémon go手遊輔助工具", "寶可夢各屬性排名紀錄", "官方活動總覽", "團體戰/極巨化 Boss列表", "屬性表查找"],
     },
     {
       id: "pxruler", name: "PxRuler",
       ring: "#6b6f75", accent: "#3b3f45", tint: "#ebedef", bar: "#eceef0",
       url: "https://dongshun0214.github.io/pxruler/",
       shots: 3,
+      font: "JetBrains Mono", // title font of the list shown left of the preview (desktop)
+      info: ["設計輔助工具", "可匯入照片確認設計細節", "顯示當前pixel位置", "量測物件間距/長度", "一鍵複製pixel資訊"],
     },
   ];
   const AUTOPLAY_MS = 5000; // keep in sync with the 5s in css (.seg.on i)
@@ -120,6 +129,33 @@
       return b;
     });
 
+    // desktop: app name + feature list in the app's colour, to the left of the preview
+    const infosEl = el("div", "infos", { "aria-hidden": "true" });
+    const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 12.3l3 3 5-6"/></svg>';
+    const infos = APPS.map((app) => {
+      const d = el("div", "info");
+      d.style.setProperty("--c", app.ink || app.ring);
+      d.style.setProperty("--tf", `"${app.font}", var(--font)`);
+      const inner = el("div", "in");
+      const h = el("h2");
+      h.textContent = app.name;
+      const ul = el("ul");
+      app.info.forEach((t) => {
+        const li = el("li");
+        li.innerHTML = CHECK + "<span></span>";
+        li.lastChild.textContent = t;
+        ul.appendChild(li);
+      });
+      inner.append(h, ul);
+      d.appendChild(inner);
+      infosEl.appendChild(d);
+      return d;
+    });
+    $(".frame").appendChild(infosEl);
+    // show the list only when there is room for it left of the preview
+    const fitInfo = () => stage.classList.toggle("show-info", $(".frame").getBoundingClientRect().left - 64 >= 170);
+    window.addEventListener("resize", fitInfo);
+
     const slides = APPS.map((app) => {
       const s = el("div", "slide", { "aria-label": `${app.name} preview` });
       for (let k = 1; k <= app.shots; k++) {
@@ -158,6 +194,7 @@
       slides[nx].classList.add("on");
       idx = nx;
 
+      infos.forEach((d, k) => d.classList.toggle("on", k === nx));
       icons.forEach((b, k) => { b.classList.toggle("on", k === nx); b.setAttribute("aria-current", String(k === nx)); });
       stage.style.setProperty("--accent", app.accent);
       stage.style.setProperty("--tint", app.tint);
@@ -204,6 +241,7 @@
     }, { passive: true });
 
     show(0, 1, true); // GainLog first
+    fitInfo();
   }
 
   /* ---------- About me: name copy + Gmail compose link ---------- */

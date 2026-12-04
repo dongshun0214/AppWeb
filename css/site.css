@@ -211,10 +211,14 @@ img { display: block; max-width: 100%; }
 .open:hover { transform: translateY(-2px); }
 .open:active { transform: translateY(0) scale(.98); }
 
+.infos { display: none; } /* feature list beside the preview: desktop only, see below */
+
 /* Desktop / tablet only (phone layout above is untouched):
    one-screen home that never scrolls, bigger preview frame, smaller icons + button */
 @media (min-width: 700px) {
   :root { --gx: 32px; --fp: 14px; --sp: 16px; --gap: 12px; --is: 66px; --ar: 46px; }
+  /* corner art on the home page: keep it out of the middle band where the feature list sits */
+  html.home { --sz: clamp(210px, min(34vmax, 40vh), 520px); }
   html.home, html.home body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .stage {
     --pw: min(calc(var(--avail) / 3), max(110px, calc((var(--vh) - 330px) / 2.1676)), 340px);
@@ -232,6 +236,24 @@ img { display: block; max-width: 100%; }
   .arrow { top: calc(var(--fp) + var(--sp) + var(--pw) * 1.0838 - var(--ar) / 2); width: var(--ar); height: var(--ar); }
   .arrow.prev { left: calc(var(--ar) / -2); }
   .arrow.next { right: calc(var(--ar) / -2); }
+
+  /* app name + feature list to the left of the preview: plain text in the app's colour */
+  .stage { --fw: calc(var(--pw) * 3 + var(--gap) * 2 + var(--sp) * 2 + var(--fp) * 2); }
+  .infos { display: none; position: absolute; top: 0; bottom: 0; right: calc(100% + 40px); width: min(310px, calc((100vw - var(--fw)) / 2 - 64px)); pointer-events: none; }
+  .stage.show-info .infos { display: block; }
+  .info {
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-end;
+    color: var(--c); opacity: 0; transform: translateX(-16px);
+    text-shadow: 0 0 14px rgba(255, 255, 255, .55); /* soft glow only, no box or outline */
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  .info.on { opacity: 1; transform: none; }
+  .info .in { max-width: 100%; }
+  .info h2 { font-family: var(--tf); font-size: clamp(30px, 3.3vw, 46px); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; margin-bottom: 18px; }
+  .info ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+  .info li { display: flex; gap: 10px; align-items: flex-start; font-size: clamp(14px, 1.15vw, 17px); font-weight: 650; line-height: 1.4; }
+  .info li span { text-wrap: balance; }
+  .info li svg { flex: none; width: 1.2em; height: 1.2em; margin-top: .1em; }
 }
 
 /* ------------------------------------------------------------------

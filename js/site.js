@@ -28,7 +28,7 @@
       url: "https://dongshun0214.github.io/pokelog/",
       shots: 3,
       font: "Fredoka", // title font of the list shown left of the preview (desktop)
-      info: ["Pokémon go手遊輔助工具", "寶可夢各屬性排名紀錄", "官方活動總覽", "團體戰/極巨化 Boss列表", "屬性表查找"],
+      info: ["Pokémon go輔助工具", "寶可夢各屬性排名紀錄", "官方活動總覽", "團體戰/極巨化 Boss列表", "屬性表查找"],
     },
     {
       id: "pxruler", name: "PxRuler",
@@ -130,9 +130,8 @@
     });
 
     // desktop: app name + feature list in the app's colour, to the left of the preview
-    const infosEl = el("div", "infos", { "aria-hidden": "true" });
     const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 12.3l3 3 5-6"/></svg>';
-    const infos = APPS.map((app) => {
+    const buildInfos = (box) => APPS.map((app) => {
       const d = el("div", "info");
       d.style.setProperty("--c", app.ink || app.ring);
       d.style.setProperty("--tf", `"${app.font}", var(--font)`);
@@ -148,10 +147,14 @@
       });
       inner.append(h, ul);
       d.appendChild(inner);
-      infosEl.appendChild(d);
+      box.appendChild(d);
       return d;
     });
+    const infosEl = el("div", "infos", { "aria-hidden": "true" });   // desktop: left of the preview
+    const infosM = el("div", "infos-m", { "aria-hidden": "true" });  // phone: below the preview
+    const infos = buildInfos(infosEl).concat(buildInfos(infosM));
     $(".frame").appendChild(infosEl);
+    $("#openBtn").after(infosM);
     // show the list only when there is room for it left of the preview
     const fitInfo = () => stage.classList.toggle("show-info", $(".frame").getBoundingClientRect().left - 64 >= 170);
     window.addEventListener("resize", fitInfo);
@@ -194,7 +197,7 @@
       slides[nx].classList.add("on");
       idx = nx;
 
-      infos.forEach((d, k) => d.classList.toggle("on", k === nx));
+      infos.forEach((d, k) => d.classList.toggle("on", k % APPS.length === nx));
       icons.forEach((b, k) => { b.classList.toggle("on", k === nx); b.setAttribute("aria-current", String(k === nx)); });
       stage.style.setProperty("--accent", app.accent);
       stage.style.setProperty("--tint", app.tint);

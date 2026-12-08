@@ -289,7 +289,6 @@
   function initDetail(root) {
     const data = (window.DETAILS || {})[root.dataset.detail] || [];
     if (!data.length) return;
-    const BURST = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l9 17 16-9 3 19 19 3-9 16 17 9-17 9 9 16-19 3-3 19-16-9-9 17-9-17-16 9-3-19-19-3 9-16-17-9 17-9-9-16 19-3 3-19 16 9z" fill="rgba(255,255,255,.45)" stroke="#f6e20a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 27c4 0 6 3 5.5 8l-2 24c-.2 2-1.7 3-3.5 3s-3.3-1-3.5-3l-2-24c-.5-5 1.5-8 5.5-8z" fill="#ff4a1c"/><circle cx="50" cy="73" r="5.5" fill="#ff4a1c"/></svg>';
     const stage = el("div", "d-stage");
     const slides = data.map((d, i) => {
       const s = el("div", "d-slide");
@@ -299,15 +298,13 @@
       wrap.appendChild(img);
       d.pins.forEach((p, k) => {
         const b = el("button", "pin", { type: "button", "aria-label": "Show description", "aria-expanded": "false" });
-        b.innerHTML = BURST;
+        b.appendChild(el("img", "", { src: "assets/ui/alert.png", alt: "", draggable: "false" }));
         b.style.left = p.x + "%"; b.style.top = p.y + "%";
         const pop = el("div", "pop", { role: "note" });
         pop.textContent = p.t;
-        const r = 5.8; // pin radius in % of width, keeps the popup just clear of the pin
-        if (p.y < 55) pop.style.top = `calc(${p.y}% + ${(r * d.w / d.h).toFixed(2)}% + 2px)`;
-        else pop.style.bottom = `calc(${100 - p.y}% + ${(r * d.w / d.h).toFixed(2)}% + 2px)`;
+        stage.appendChild(pop);
         b.addEventListener("click", (e) => { e.stopPropagation(); toggle(b, pop); });
-        wrap.append(b, pop);
+        wrap.append(b);
       });
       s.appendChild(wrap);
       stage.appendChild(s);
@@ -325,7 +322,13 @@
     function toggle(b, pop) {
       const was = openPin && openPin.b === b;
       closePop();
-      if (!was) { b.classList.add("open"); b.setAttribute("aria-expanded", "true"); pop.classList.add("open"); openPin = { b, pop }; }
+      if (!was) {
+        // place the popup (full stage width, may extend past the screenshot) just below the pin, or above it in the lower half
+        const sr = stage.getBoundingClientRect(), br = b.getBoundingClientRect();
+        const cy = br.top + br.height / 2 - sr.top, gap = br.height / 2 + 8;
+        pop.style.top = pop.style.bottom = "auto";
+        if (cy < sr.height * 0.55) pop.style.top = cy + gap + "px"; else pop.style.bottom = sr.height - cy + gap + "px";
+        b.classList.add("open"); b.setAttribute("aria-expanded", "true"); pop.classList.add("open"); openPin = { b, pop }; }
     }
     function go(n) {
       closePop();

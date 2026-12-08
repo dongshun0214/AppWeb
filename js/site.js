@@ -284,9 +284,80 @@
     });
   }
 
+
+  // App detail viewer: one screenshot at a time, fade between them, "!" pins open a popup
+  function initDetail(root) {
+    const data = (window.DETAILS || {})[root.dataset.detail] || [];
+    if (!data.length) return;
+    const BURST = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l9 17 16-9 3 19 19 3-9 16 17 9-17 9 9 16-19 3-3 19-16-9-9 17-9-17-16 9-3-19-19-3 9-16-17-9 17-9-9-16 19-3 3-19 16 9z" fill="rgba(255,255,255,.45)" stroke="#f6e20a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 27c4 0 6 3 5.5 8l-2 24c-.2 2-1.7 3-3.5 3s-3.3-1-3.5-3l-2-24c-.5-5 1.5-8 5.5-8z" fill="#ff4a1c"/><circle cx="50" cy="73" r="5.5" fill="#ff4a1c"/></svg>';
+    const stage = el("div", "d-stage");
+    const slides = data.map((d, i) => {
+      const s = el("div", "d-slide");
+      const wrap = el("div", "d-wrap");
+      wrap.style.setProperty("--ar", `${d.w} / ${d.h}`);
+      const img = el("img", "shot", { src: d.img, alt: `GainLog screen ${i + 1}`, draggable: "false" });
+      wrap.appendChild(img);
+      d.pins.forEach((p, k) => {
+        const b = el("button", "pin", { type: "button", "aria-label": "Show description", "aria-expanded": "false" });
+        b.innerHTML = BURST;
+        b.style.left = p.x + "%"; b.style.top = p.y + "%";
+        const pop = el("div", "pop", { role: "note" });
+        pop.textContent = p.t;
+        const r = 5.8; // pin radius in % of width, keeps the popup just clear of the pin
+        if (p.y < 55) pop.style.top = `calc(${p.y}% + ${(r * d.w / d.h).toFixed(2)}% + 2px)`;
+        else pop.style.bottom = `calc(${100 - p.y}% + ${(r * d.w / d.h).toFixed(2)}% + 2px)`;
+        b.addEventListener("click", (e) => { e.stopPropagation(); toggle(b, pop); });
+        wrap.append(b, pop);
+      });
+      s.appendChild(wrap);
+      stage.appendChild(s);
+      return s;
+    });
+    const count = el("div", "d-count");
+    const down = el("button", "d-down", { type: "button", "aria-label": "Next screen" });
+    down.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22262b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>';
+    const bar = el("div", "d-bar");
+    bar.append(count, down);
+    root.append(stage, bar);
+
+    let cur = 0, openPin = null;
+    function closePop() { if (openPin) { openPin.b.classList.remove("open"); openPin.b.setAttribute("aria-expanded", "false"); openPin.pop.classList.remove("open"); openPin = null; } }
+    function toggle(b, pop) {
+      const was = openPin && openPin.b === b;
+      closePop();
+      if (!was) { b.classList.add("open"); b.setAttribute("aria-expanded", "true"); pop.classList.add("open"); openPin = { b, pop }; }
+    }
+    function go(n) {
+      closePop();
+      cur = (n + slides.length) % slides.length; // after the last one, wrap to the first (and back)
+      slides.forEach((s, i) => s.classList.toggle("on", i === cur));
+      count.textContent = `${cur + 1} / ${slides.length}`;
+    }
+    go(0);
+    down.addEventListener("click", () => go(cur + 1));
+    root.addEventListener("click", closePop);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") go(cur + 1);
+      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") go(cur - 1);
+      else if (e.key === "Escape") closePop();
+    });
+    // swipe (either axis): up/left = next, down/right = previous
+    let t0 = null;
+    root.addEventListener("pointerdown", (e) => { t0 = { x: e.clientX, y: e.clientY }; });
+    root.addEventListener("pointerup", (e) => {
+      if (!t0) return;
+      const dx = e.clientX - t0.x, dy = e.clientY - t0.y; t0 = null;
+      const ax = Math.abs(dx), ay = Math.abs(dy);
+      if (Math.max(ax, ay) < 40) return;
+      go(cur + ((ay >= ax ? dy : dx) < 0 ? 1 : -1));
+    });
+    root.addEventListener("pointercancel", () => { t0 = null; });
+  }
+
   buildBackgrounds();
   const menuIsOpen = buildMenu();
   if (pageName === "about") initAbout();
+  $$("[data-detail]").forEach(initDetail);
   if (pageApp) {
     const app = byId(pageApp);
     setTheme(app);

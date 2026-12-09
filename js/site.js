@@ -287,67 +287,114 @@
 
   // App detail viewer: one screenshot at a time, fade between them, "!" pins open a popup
   function initDetail(root) {
-    const data = (window.DETAILS || {})[root.dataset.detail] || [];
-    if (!data.length) return;
-    const stage = el("div", "d-stage");
-    const slides = data.map((d, i) => {
-      const s = el("div", "d-slide");
-      const wrap = el("div", "d-wrap");
-      wrap.style.setProperty("--ar", `${d.w} / ${d.h}`);
-      const img = el("img", "shot", { src: d.img, alt: `GainLog screen ${i + 1}`, draggable: "false" });
-      wrap.appendChild(img);
-      d.pins.forEach((p, k) => {
-        const b = el("button", "pin", { type: "button", "aria-label": "Show description", "aria-expanded": "false" });
-        b.appendChild(el("img", "", { src: "assets/ui/alert.png", alt: "", draggable: "false" }));
-        b.style.left = p.x + "%"; b.style.top = p.y + "%";
-        const pop = el("div", "pop", { role: "note" });
-        pop.textContent = p.t;
-        stage.appendChild(pop);
-        b.addEventListener("click", (e) => { e.stopPropagation(); toggle(b, pop); });
-        wrap.append(b);
-      });
-      s.appendChild(wrap);
-      stage.appendChild(s);
-      return s;
-    });
-    const count = el("div", "d-count");
-    const down = el("button", "d-down", { type: "button", "aria-label": "Next screen" });
-    down.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22262b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>';
-    const bar = el("div", "d-bar");
-    bar.append(count, down);
-    root.append(stage, bar);
+    const key = root.dataset.detail, D = window.DETAILS || {};
+    if (!D[key]) return;
+    const mq = window.matchMedia("(min-width: 700px)");
+    const GAP = 2; // px between screenshots shown side by side on one page
+    const api = { go() {}, close() {}, fit() {} };
+    const CHEV = (p) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22262b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
 
-    let cur = 0, openPin = null;
-    function closePop() { if (openPin) { openPin.b.classList.remove("open"); openPin.b.setAttribute("aria-expanded", "false"); openPin.pop.classList.remove("open"); openPin = null; } }
-    function toggle(b, pop) {
-      const was = openPin && openPin.b === b;
-      closePop();
-      if (!was) {
-        // place the popup (full stage width, may extend past the screenshot) just below the pin, or above it in the lower half
+    function build() {
+      root.innerHTML = "";
+      const wide = mq.matches;
+      root.classList.toggle("is-wide", wide);
+      const data = (wide && D[key + "_com"]) || D[key];
+      const stage = el("div", "d-stage");
+      const rowsEls = [];
+      const slides = data.map((d, i) => {
+        const s = el("div", "d-slide");
+        const row = el("div", "d-row");
+        (d.rows || [d]).forEach((r) => {
+          const wrap = el("div", "d-wrap");
+          wrap.style.setProperty("--ar", `${r.w} / ${r.h}`);
+          wrap.dataset.ar = r.w / r.h;
+          wrap.appendChild(el("img", "shot", { src: r.img, alt: `GainLog screen ${i + 1}`, draggable: "false" }));
+          r.pins.forEach((p) => {
+            const b = el("button", "pin", { type: "button", "aria-label": "Show description", "aria-expanded": "false" });
+            b.appendChild(el("img", "", { src: "assets/ui/alert.png", alt: "", draggable: "false" }));
+            b.style.left = p.x + "%"; b.style.top = p.y + "%";
+            const pop = el("div", "pop", { role: "note" });
+            pop.textContent = p.t;
+            stage.appendChild(pop);
+            b.addEventListener("click", (e) => { e.stopPropagation(); toggle(b, pop); });
+            wrap.append(b);
+          });
+          row.appendChild(wrap);
+        });
+        s.appendChild(row); stage.appendChild(s); rowsEls.push(row);
+        return s;
+      });
+      const count = el("div", "d-count");
+      const down = el("button", "d-down", { type: "button", "aria-label": "Next screen" });
+      down.innerHTML = CHEV("M5 9l7 7 7-7");
+      const prev = el("button", "d-side d-prev", { type: "button", "aria-label": "Previous screen" });
+      prev.innerHTML = CHEV("M15 5l-7 7 7 7");
+      const next = el("button", "d-side d-next", { type: "button", "aria-label": "Next screen" });
+      next.innerHTML = CHEV("M9 5l7 7-7 7");
+      stage.append(prev, next);
+      const bar = el("div", "d-bar");
+      bar.append(count, down);
+      root.append(stage, bar);
+
+      let cur = 0, openPin = null;
+      function closePop() { if (openPin) { openPin.b.classList.remove("open"); openPin.b.setAttribute("aria-expanded", "false"); openPin.pop.classList.remove("open"); openPin = null; } }
+      function toggle(b, pop) {
+        const was = openPin && openPin.b === b;
+        closePop();
+        if (was) return;
+        // popup sits just below the pin (above it in the lower half); on a phone it spans the stage, on desktop it is centred on the pin
         const sr = stage.getBoundingClientRect(), br = b.getBoundingClientRect();
-        const cy = br.top + br.height / 2 - sr.top, gap = br.height / 2 + 8;
+        const cx = br.left + br.width / 2 - sr.left, cy = br.top + br.height / 2 - sr.top, gap = br.height / 2 + 8;
         pop.style.top = pop.style.bottom = "auto";
         if (cy < sr.height * 0.55) pop.style.top = cy + gap + "px"; else pop.style.bottom = sr.height - cy + gap + "px";
+        if (wide) pop.style.left = Math.min(Math.max(cx - pop.offsetWidth / 2, 0), Math.max(0, sr.width - pop.offsetWidth)) + "px";
         // safety net: make sure the box is at least as tall as its text (Safari can under-measure wrapped CJK text)
         pop.style.height = "auto";
         const need = pop.scrollHeight + (pop.offsetHeight - pop.clientHeight);
         if (pop.offsetHeight < need) pop.style.height = need + "px";
-        b.classList.add("open"); b.setAttribute("aria-expanded", "true"); pop.classList.add("open"); openPin = { b, pop }; }
+        b.classList.add("open"); b.setAttribute("aria-expanded", "true"); pop.classList.add("open"); openPin = { b, pop };
+      }
+      function go(n) {
+        closePop();
+        cur = (n + slides.length) % slides.length; // after the last one, wrap to the first (and back)
+        slides.forEach((s, i) => s.classList.toggle("on", i === cur));
+        count.textContent = `${cur + 1} / ${slides.length}`;
+      }
+      function fit() { // size every page so its screenshots (one or several in a row) fill the stage without distortion
+        slides.forEach((s, i) => {
+          const wraps = [...rowsEls[i].children];
+          const sum = wraps.reduce((t, w) => t + parseFloat(w.dataset.ar), 0);
+          const cw = s.clientWidth - GAP * (wraps.length - 1), ch = s.clientHeight;
+          rowsEls[i].style.height = Math.max(0, Math.min(ch, cw / sum)) + "px";
+        });
+        closePop();
+      }
+      api.go = (d) => go(cur + d); api.close = closePop; api.fit = fit;
+      go(0); fit();
+      down.addEventListener("click", () => go(cur + 1));
+      next.addEventListener("click", () => go(cur + 1));
+      prev.addEventListener("click", () => go(cur - 1));
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     }
-    function go(n) {
-      closePop();
-      cur = (n + slides.length) % slides.length; // after the last one, wrap to the first (and back)
-      slides.forEach((s, i) => s.classList.toggle("on", i === cur));
-      count.textContent = `${cur + 1} / ${slides.length}`;
-    }
-    go(0);
-    down.addEventListener("click", () => go(cur + 1));
-    root.addEventListener("click", closePop);
+
+    build();
+    mq.addEventListener("change", build);
+    window.addEventListener("resize", () => api.fit());
+    root.addEventListener("click", () => api.close());
     document.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowDown" || e.key === "ArrowRight") go(cur + 1);
-      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") go(cur - 1);
-      else if (e.key === "Escape") closePop();
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") api.go(1);
+      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") api.go(-1);
+      else if (e.key === "Escape") api.close();
     });
+    // mouse wheel / trackpad: one page per gesture (cool-down so a single flick doesn't skip several pages)
+    let lastWheel = 0;
+    root.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      const now = performance.now();
+      if (Math.abs(d) < 4 || now - lastWheel < 650) return;
+      lastWheel = now; api.go(d > 0 ? 1 : -1);
+    }, { passive: false });
     // swipe (either axis): up/left = next, down/right = previous
     let t0 = null;
     root.addEventListener("pointerdown", (e) => { t0 = { x: e.clientX, y: e.clientY }; });
@@ -356,7 +403,7 @@
       const dx = e.clientX - t0.x, dy = e.clientY - t0.y; t0 = null;
       const ax = Math.abs(dx), ay = Math.abs(dy);
       if (Math.max(ax, ay) < 40) return;
-      go(cur + ((ay >= ax ? dy : dx) < 0 ? 1 : -1));
+      api.go((ay >= ax ? dy : dx) < 0 ? 1 : -1);
     });
     root.addEventListener("pointercancel", () => { t0 = null; });
   }

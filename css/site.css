@@ -438,3 +438,6 @@ body:has(.has-detail) { overflow: hidden; height: 100%; }
   .d-prev { left: 8px; } .d-next { right: 8px; }
   .pop { right: auto; width: min(400px, 100%); }
 }
+
+/* popup colours follow the app's representative colour */
+body[data-app="greenlog"] .pop { background: rgba(176, 214, 170, .62); color: #1b3a24; }

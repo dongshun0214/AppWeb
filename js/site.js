@@ -308,7 +308,7 @@
           const wrap = el("div", "d-wrap");
           wrap.style.setProperty("--ar", `${r.w} / ${r.h}`);
           wrap.dataset.ar = r.w / r.h;
-          wrap.appendChild(el("img", "shot", { src: r.img, alt: `GainLog screen ${i + 1}`, draggable: "false" }));
+          wrap.appendChild(el("img", "shot", { src: r.img, alt: `${key} screen ${i + 1}`, draggable: "false" }));
           r.pins.forEach((p) => {
             const b = el("button", "pin", { type: "button", "aria-label": "Show description", "aria-expanded": "false" });
             b.appendChild(el("img", "", { src: "assets/ui/alert.png", alt: "", draggable: "false" }));

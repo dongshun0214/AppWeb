@@ -441,3 +441,10 @@ body:has(.has-detail) { overflow: hidden; height: 100%; }
 
 /* popup colours follow the app's representative colour */
 body[data-app="greenlog"] .pop { background: rgba(176, 214, 170, .62); color: #1b3a24; }
+
+/* detail pages: app icon replaces the hamburger lines; the old corner icon and the title are gone */
+.menu-btn.is-app { display: block; padding: 0; overflow: hidden; box-shadow: 0 0 0 3px #fff, 0 0 0 5.5px var(--c), 0 6px 18px rgba(20, 30, 50, .25); }
+.menu-btn.is-app img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.has-detail .app-icon, .has-detail .app-title { display: none; }
+.app-main.has-detail { padding-top: calc(max(14px, env(safe-area-inset-top)) + 48px + 14px); }
+@media (min-width: 700px) { .app-main.has-detail { padding-top: 20px; } }

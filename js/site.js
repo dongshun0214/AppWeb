@@ -414,6 +414,14 @@
 
   buildBackgrounds();
   const menuIsOpen = buildMenu();
+  // detail pages: the menu button shows the app's own icon (still opens the menu)
+  if (document.querySelector(".has-detail") && APPS.some((x) => x.id === pageName)) {
+    const mb = $("#menuBtn"), app = APPS.find((x) => x.id === pageName);
+    mb.classList.add("is-app");
+    mb.style.setProperty("--c", app.ring);
+    mb.querySelectorAll("span").forEach((s) => s.remove());
+    mb.appendChild(el("img", "", { src: `assets/icons/${app.id}.png`, alt: "" }));
+  }
   if (pageName === "about") initAbout();
   $$("[data-detail]").forEach(initDetail);
   if (pageApp) {

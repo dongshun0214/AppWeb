@@ -328,6 +328,10 @@
         const cy = br.top + br.height / 2 - sr.top, gap = br.height / 2 + 8;
         pop.style.top = pop.style.bottom = "auto";
         if (cy < sr.height * 0.55) pop.style.top = cy + gap + "px"; else pop.style.bottom = sr.height - cy + gap + "px";
+        // safety net: make sure the box is at least as tall as its text (Safari can under-measure wrapped CJK text)
+        pop.style.height = "auto";
+        const need = pop.scrollHeight + (pop.offsetHeight - pop.clientHeight);
+        if (pop.offsetHeight < need) pop.style.height = need + "px";
         b.classList.add("open"); b.setAttribute("aria-expanded", "true"); pop.classList.add("open"); openPin = { b, pop }; }
     }
     function go(n) {

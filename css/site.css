@@ -50,11 +50,6 @@ img { display: block; max-width: 100%; }
     linear-gradient(90deg, #cdd0d4 1px, transparent 1px);
   background-size: 50px 50px;
 }
-/* PxRuler: dashed centre crosshair, like the tool */
-.bg[data-theme="pxruler"]::before,
-.bg[data-theme="pxruler"]::after { content: ""; position: absolute; opacity: .5; }
-.bg[data-theme="pxruler"]::before { left: 50%; top: 0; bottom: 0; width: 1.5px; background: repeating-linear-gradient(180deg, #000 0 7px, transparent 7px 13px); }
-.bg[data-theme="pxruler"]::after  { top: 50%; left: 0; right: 0; height: 1.5px; background: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 13px); }
 
 .d {
   position: absolute;

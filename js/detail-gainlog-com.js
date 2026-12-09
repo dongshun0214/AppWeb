@@ -1,4 +1,4 @@
-// GainLog detail page, desktop: screenshots per page (rows share one page, same height, 2px apart). pins: x/y = marker centre in % of that image.
+// GainLog detail page, desktop: screenshots per page (2-1 and 2-2 share one page, same height, 2px apart). pins: x/y = marker centre in % of that image.
 (window.DETAILS = window.DETAILS || {}).gainlog_com = [
  {
   "rows": [
@@ -59,7 +59,11 @@
       "t": "在個股與存股頁面中，皆可透過「新增交易」後來查看所有交易紀錄。上方將會顯示持有股數與投入成本，並自動計算均價"
      }
     ]
-   },
+   }
+  ]
+ },
+ {
+  "rows": [
    {
     "img": "assets/detail/gainlog/com-2-1.webp",
     "w": 572,

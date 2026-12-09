@@ -365,7 +365,11 @@
           const wraps = [...rowsEls[i].children];
           const sum = wraps.reduce((t, w) => t + parseFloat(w.dataset.ar), 0);
           const cw = s.clientWidth - GAP * (wraps.length - 1), ch = s.clientHeight;
-          rowsEls[i].style.height = Math.max(0, Math.min(ch, cw / sum)) + "px";
+          // explicit pixel sizes everywhere: Safari does not re-measure a shrink-to-fit row when only its height changes
+          const H = Math.max(0, Math.min(ch, cw / sum));
+          wraps.forEach((w) => { w.style.height = H + "px"; w.style.width = H * parseFloat(w.dataset.ar) + "px"; });
+          rowsEls[i].style.height = H + "px";
+          rowsEls[i].style.width = H * sum + GAP * (wraps.length - 1) + "px";
         });
         closePop();
       }

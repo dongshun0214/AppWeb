@@ -311,7 +311,7 @@
           wrap.appendChild(el("img", "shot", { src: r.img, alt: `${key} screen ${i + 1}`, draggable: "false" }));
           r.pins.forEach((p) => {
             const b = el("button", "pin", { type: "button", "aria-label": "Show description", "aria-expanded": "false" });
-            b.appendChild(el("img", "", { src: "assets/ui/alert.png", alt: "", draggable: "false" }));
+            b.appendChild(el("img", "", { src: key === "pokelog" ? "assets/ui/ball.png" : "assets/ui/alert.png", alt: "", draggable: "false" }));
             b.style.left = p.x + "%"; b.style.top = p.y + "%";
             const pop = el("div", "pop", { role: "note" });
             pop.textContent = p.t;

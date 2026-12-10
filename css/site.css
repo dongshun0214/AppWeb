@@ -443,3 +443,6 @@ body[data-app="greenlog"] .pop { background: rgba(176, 214, 170, .62); color: #1
 .has-detail .app-icon, .has-detail .app-title { display: none; }
 .app-main.has-detail { padding-top: calc(max(14px, env(safe-area-inset-top)) + 48px + 14px); }
 @media (min-width: 700px) { .app-main.has-detail { padding-top: 20px; } }
+body[data-app="pokelog"] .pop { background: rgba(236, 160, 196, .62); color: #4a1d35; }
+body[data-app="pokelog"] .pin { width: 14%; }
+@media (min-width: 700px) { body[data-app="pokelog"] .d-wrap { --pin: 50px; } body[data-app="pokelog"] .pin { width: var(--pin); } }
